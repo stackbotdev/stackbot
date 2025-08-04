@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "apis": [
+    {
+      "identifier": "hetzner",
+      "source": "https://docs.hetzner.cloud/cloud.spec.json",
+      "integrity": "sha512-Cb1sSyUnlwKXCdylrvAzBeK9Xsky4xGXrtcmlxaqqUPhZKzLXaaiCLIHGo0nY2jG/7uQumWezBW3ytg1fTH8nQ==",
+      "installerVersion": "6.1.3"
+    }
+  ]
+}
