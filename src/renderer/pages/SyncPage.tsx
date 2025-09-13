@@ -1,57 +1,82 @@
-import { BreadcrumbGroup } from "@cloudscape-design/components";
-import CustomAppLayout from "../CustomAppLayout";
+import {
+  Alert,
+  Box,
+  BreadcrumbGroup,
+  Button,
+  Spinner,
+} from "@cloudscape-design/components";
 import { useSubscription } from "@trpc/tanstack-react-query";
+import { useMemo, useState } from "react";
 import { trpc } from "../client";
-import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect, useRef, useMemo } from "react";
-import { Terminal } from "@xterm/xterm";
-import { FitAddon } from "@xterm/addon-fit";
+import CustomAppLayout from "../CustomAppLayout";
+import Logs from "../Logs";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 export default function SyncPage() {
+  const [showLogs, setShowLogs] = useState(false);
+
   const { data: cluster } = useQuery(trpc.cluster.default.queryOptions());
-  const [log, setLog] = useState<any[]>([]);
 
-  const { data: line, error } = useSubscription({
-    ...trpc.cluster.sync.subscriptionOptions({ id: cluster?.id ?? 0 }),
-    enabled: Boolean(cluster),
-  });
-
-  const terminal = useMemo(
-    () => new Terminal({ convertEol: true, rows: 30 }),
-    []
+  const { data: taskId, mutate } = useMutation(
+    trpc.cluster.sync.mutationOptions()
   );
 
-  const fitAddon = useMemo(() => new FitAddon(), []);
+  const { data, error } = useSubscription({
+    ...trpc.task.status.subscriptionOptions({ taskId: taskId || "" }),
+    enabled: Boolean(taskId),
+  });
 
-  useEffect(() => {
-    if (line) {
-      terminal.write(line);
-    }
-  }, [line]);
-
-  useEffect(() => {
-    terminal.loadAddon(fitAddon);
-    terminal.open(document.getElementById("terminal")!);
-    fitAddon.fit();
-  }, []);
-
-  useEffect(() => {
-    if (!fitAddon) return;
-    
-    const handleResize = () => {
-      fitAddon.fit();
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [fitAddon]);
+  console.log(data, error);
 
   return (
     <CustomAppLayout
-      content={<div id="terminal" />}
+      content={
+        <>
+          {data?.state === "pending" && (
+            <Alert header="Waiting in line" type="info">
+              <Spinner /> There are tasks pending completion.
+            </Alert>
+          )}
+
+          {data?.state === "running" && (
+            <Alert header="Syncing cluster" type="info">
+              <Spinner /> Your cluster is being synced. This may take a few
+              minutes.
+            </Alert>
+          )}
+
+          {data?.state === "success" && (
+            <Alert header="Success" type="success">
+              Your cluster is synced.
+            </Alert>
+          )}
+
+          {data?.state === "error" && (
+            <Alert header="Error" type="error">
+              An error occurred while syncing the cluster.
+              <Box margin={{ left: "s" }} variant="span">
+                {!showLogs && (
+                  <Button variant="primary" onClick={() => setShowLogs(true)}>
+                    Show logs
+                  </Button>
+                )}
+              </Box>
+            </Alert>
+          )}
+
+          {!data && (
+            <Button onClick={() => mutate({ id: cluster?.id || "" })}>
+              Sync
+            </Button>
+          )}
+
+          {showLogs && data?.state === "error" && (
+            <Box margin={{ top: "l" }}>
+              <Logs logs={data?.output || []} />
+            </Box>
+          )}
+        </>
+      }
       breadcrumbs={
         <BreadcrumbGroup items={[{ text: "StackBot", href: "/" }]} />
       }

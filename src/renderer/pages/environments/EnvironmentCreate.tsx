@@ -27,8 +27,7 @@ const serviceTypes = [
   {
     value: "nodejs",
     label: "Node.js",
-    description:
-      "Deploy a Node.js application using JavaScript or TypeScript.",
+    description: "Deploy a Node.js application using JavaScript or TypeScript.",
   },
   {
     value: "python",
@@ -38,8 +37,7 @@ const serviceTypes = [
   {
     value: "docker",
     label: "Docker",
-    description:
-      "Deploy a containerized image application.",
+    description: "Deploy a containerized image application.",
   },
   {
     value: "postgresql",
@@ -69,8 +67,6 @@ export default function EnvironmentCreate() {
     },
   });
 
-  const { data: repositories } = useQuery(trpc.repository.index.queryOptions());
-
   const [modalOpen, setModalOpen] = useState(false);
 
   const repository = watch("repository");
@@ -89,7 +85,7 @@ export default function EnvironmentCreate() {
     <CustomAppLayout
       breadcrumbs={
         <BreadcrumbGroup items={[{ text: "StackBot", href: "/" }]} />
-      }      
+      }
       content={
         <Form
           header={
@@ -145,10 +141,6 @@ export default function EnvironmentCreate() {
                             description:
                               "Enter the credentials to your new repository",
                           },
-                          ...(repositories?.map((repository) => ({
-                            label: repository.address,
-                            value: repository.id.toString(),
-                          })) || []),
                         ]}
                         filteringType="auto"
                         placeholder="Select a repository"

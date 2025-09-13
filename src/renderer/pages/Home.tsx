@@ -16,12 +16,10 @@ export default function Home() {
   const { data, isPending } = useQuery(trpc.cluster.default.queryOptions());
 
   useEffect(() => {
-    if (!isPending && !data) {
-      navigate("/setup");
-    }
-  }, [data, isPending]);
+    if (isPending || data) return;
 
-  console.log(data);
+    navigate("/cluster/settings");
+  }, [data, isPending]);
 
   return (
     <CustomAppLayout

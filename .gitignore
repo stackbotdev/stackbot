@@ -16,7 +16,8 @@ pids
 *.pid.lock
 .DS_Store
 .terraform
-sqlite.db
+config.yaml
+packer-manifest.json
 *.tfstate
 *.tfstate.backup
 

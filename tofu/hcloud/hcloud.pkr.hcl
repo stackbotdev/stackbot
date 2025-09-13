@@ -9,7 +9,7 @@ packer {
 
 variable "talos_version" {
   type    = string
-  default = "v1.10.5"
+  default = "v1.10.6"
 }
 
 variable "arch" {
@@ -56,5 +56,9 @@ build {
       "wget -O /tmp/talos.raw.xz ${local.image}",
       "xz -d -c /tmp/talos.raw.xz | dd of=/dev/sda && sync",
     ]
+  }
+
+  post-processor "manifest" {
+    output = "packer-manifest.json"
   }
 }

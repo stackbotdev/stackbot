@@ -7,10 +7,8 @@ import {
   SpaceBetween,
   Textarea,
 } from "@cloudscape-design/components";
-import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { trpc } from "../../client";
 
 interface FormData {
   address: string;
@@ -33,12 +31,9 @@ export default function RepositoryConnectModal({
     },
   });
 
-  const { mutateAsync } = useMutation(trpc.repository.create.mutationOptions());
-
   const formId = useId();
 
   async function onSubmit(data: FormData) {
-    await mutateAsync(data);
     onClose();
   }
 
